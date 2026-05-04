@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商家后台</title>
+    <style>
+        * {margin: 0; padding: 0; box-sizing: border-box;}
+        body {padding: 20px; background: #f5f5f5;}
+        .container {max-width: 700px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px;}
+        h2 {text-align: center; color: #d9534f; margin-bottom: 20px;}
+        .order {border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 8px;}
+        .done {background: #e8f5e9; border-color: #4caf50;}
+        button {padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer;}
+        .finish {background: #4caf50; color: white;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>订单管理后台</h2>
+        <div id="orderList"></div>
+    </div>
+
+    <script>
+        function renderOrders(){
+            let list = document.getElementById("orderList");
+            let orders = JSON.parse(localStorage.getItem("orders")) || [];
+            list.innerHTML = "";
+
+            orders.forEach((order,idx)=>{
+                let div = document.createElement("div");
+                div.className = "order " + (order.status=="已完成"?"done":"");
+                let foodsHtml = "";
+                order.foods.forEach(f=>{
+                    foodsHtml += `<div>${f.name} × ${f.num}</div>`;
+                });
+
+                div.innerHTML = `
+                    <h3>桌号：${order.table} | 人数：${order.person}</h3>
+                    <p>时间：${order.time}</p>
+                    <p>状态：${order.status}</p>
+                    <div><strong>菜品：</strong>${foodsHtml}</div>
+                    <p><strong>总计：${order.total}元</strong></p>
+                    ${order.status!="已完成" ? `<button class="finish" onclick="finish(${idx})">标记完成</button>` : ""}
+                `;
+                list.appendChild(div);
+            })
+        }
+
+        // 标记完成
+        function finish(index){
+            let orders = JSON.parse(localStorage.getItem("orders"));
+            orders[index].status = "已完成";
+            localStorage.setItem("orders", JSON.stringify(orders));
+            renderOrders();
+        }
+
+        // 自动刷新订单
+        setInterval(renderOrders, 2000);
+        renderOrders();
+    </script>
+</body>
+</html>
